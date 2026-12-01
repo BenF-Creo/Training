@@ -139,6 +139,12 @@ p{margin:0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
 .seg button{height:28px;min-width:38px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;background:var(--bg)}
+.seg.big button{height:40px;font-size:14px;color:var(--ink)}
+.seg.big button[aria-pressed="true"]{background:var(--accent-ink);color:#fff}
+.where{font-size:13px;color:var(--muted);padding-top:2px}
+.note{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.note .link{color:var(--accent-ink);font-size:13px}
 .setrow{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center}
 .setrow.one{grid-template-columns:26px minmax(0,1fr) 48px}
 .setrow.hold{grid-template-columns:26px minmax(0,1fr) auto 48px}
@@ -901,6 +907,11 @@ const NEW_EX=[
   doit:['Sweep your hands forward and together in a wide arc, as if hugging a tree.','Squeeze your chest hard for a second when your hands meet.','Open back out slowly until you feel a stretch across your chest.'],
   feel:'Chest, especially the inner part. A stretch at the start, a squeeze at the end.',
   avoid:['Bending and straightening your elbows (that turns it into a press).','Shoulders rolling forward.','Going so heavy you lean and lunge.']},
+ {k:'dbfly',pose:'cablechestfly',name:'Dumbbell chest fly',view:'Viewed from above. Lying on the bench, your arms open wide and close over your chest.',
+  setup:['Lie back on the bench with a light dumbbell in each hand, arms straight up over your chest, palms facing each other.','Bend your elbows slightly and lock that bend in.','Use about half the weight you press.'],
+  doit:['Open your arms out to the sides in a wide arc until you feel a stretch across your chest.','Stop when your hands are about level with your chest. Don’t go lower.','Squeeze your chest to bring the dumbbells back together over you.'],
+  feel:'A stretch across the chest on the way down, a squeeze on the way up.',
+  avoid:['Going heavy. This is a stretch and squeeze, not a press.','Straight, locked elbows.','Dropping your hands below shoulder level.']},
  {k:'dips',unit:'bw',name:'Parallel bar dip',
   setup:['Grab the parallel bars and jump or step up so your arms are straight.','Lean your chest slightly forward and cross your ankles behind you.','Too hard for now? Use the assisted dip machine, or swap to push-ups.'],
   doit:['Bend your elbows and lower until your upper arms are about level with the floor.','Push back up until your arms are straight.','Stop the set when you can no longer control the way down.'],
@@ -1062,7 +1073,7 @@ const unitOf=k=>UNIT[k]||'kg';
 
 /* muscle groups and equipment */
 const GROUPS=[
- ['chest','Chest','bbbench chest isochest mtschest inclinechest dbbench inclinedb smithbench cablechestfly pecdeck dips pushup'],
+ ['chest','Chest','bbbench chest isochest mtschest inclinechest dbbench inclinedb smithbench dbfly cablechestfly pecdeck dips pushup'],
  ['shoulders','Shoulders','ohp shoulder isoshoulder mtsshoulder smithshoulder dbshoulder arnold lateral machlateral cablelateral seatedlateral fly cablefly dbreversefly facepull shrug'],
  ['triceps','Triceps','pushdown ropepush barpush singlepush ohext ohcable skullcrusher'],
  ['back','Back','pullup chinup assistpull pulldown isopull mtspull closepull underpull singlepull straightarm bbrow platerow isorowover mtsrow tbar row widerow singlerow machrow dbrow'],
@@ -1078,7 +1089,7 @@ const GNAME=Object.fromEntries(GROUPS.map(g=>[g[0],g[1]]));
 const EQTAGS=[
  ['Machine','chest isochest mtschest inclinechest pecdeck shoulder isoshoulder mtsshoulder machlateral fly assistpull isopull mtspull platerow isorowover mtsrow tbar machrow preacher revv hacksquat pendulum legpress singlelegpress seatedlegpress linlegpress legext singleext curl singlecurl lyingcurl singlelyingcurl backext abduction adduction calfraise seatedcalf legpresscalf knee smithbench smithshoulder smithsquat smithrdl sled'],
  ['Cable','cablechestfly cablelateral cablefly facepull pushdown ropepush barpush singlepush ohcable pulldown closepull underpull singlepull straightarm row widerow singlerow cablecurl pallof cablecrunch woodchop'],
- ['Dumbbell','dbbench inclinedb dbshoulder arnold lateral seatedlateral dbreversefly shrug ohext dbrow bicep inclinecurl hammer wristcurl farmer goblet splitsquat walklunge stepup rdl singlecalf kbswing'],
+ ['Dumbbell','dbfly dbbench inclinedb dbshoulder arnold lateral seatedlateral dbreversefly shrug ohext dbrow bicep inclinecurl hammer wristcurl farmer goblet splitsquat walklunge stepup rdl singlecalf kbswing'],
  ['Barbell','bbbench ohp skullcrusher bbrow b21 ezcurl reversecurl backsquat deadlift barbellrdl hipthrust'],
  ['Bodyweight','dips pushup pullup chinup deadhang tibialis plank sideplank hangknee hanglegraise reversecrunch abwheel']
 ];
@@ -1086,7 +1097,7 @@ const EQP={}; EQTAGS.forEach(([t,ks])=>ks.split(' ').forEach(k=>{EQP[k]=t;}));
 
 /* best alternatives for the new exercises (older ones use SWAPS) */
 const ALTS={
- bbbench:'dbbench smithbench chest isochest mtschest', cablechestfly:'pecdeck inclinechest pushup', dips:'pushup pushdown', inclinedb:'inclinechest dbbench bbbench',
+ bbbench:'dbbench smithbench chest isochest mtschest', cablechestfly:'dbfly pecdeck inclinechest pushup', dbfly:'cablechestfly pecdeck', shrug:'farmer', straightarm:'pulldown closepull', dbrow:'row machrow platerow', splitsquat:'walklunge stepup goblet', dbreversefly:'fly cablefly facepull', hanglegraise:'knee hangknee reversecrunch', dips:'pushup pushdown', inclinedb:'inclinechest dbbench bbbench',
  dbshoulder:'ohp shoulder isoshoulder mtsshoulder arnold smithshoulder', ohp:'dbshoulder shoulder isoshoulder smithshoulder', ohcable:'ohext skullcrusher ropepush',
  pullup:'assistpull chinup pulldown isopull mtspull', bbrow:'platerow tbar dbrow row', facepull:'fly cablefly dbreversefly', hammer:'bicep ezcurl cablecurl inclinecurl preacher',
  farmer:'deadhang shrug', backsquat:'smithsquat hacksquat revv legpress goblet', walklunge:'splitsquat stepup singlelegpress', deadlift:'barbellrdl rdl hipthrust backext',
@@ -1104,56 +1115,57 @@ function altsFor(k){
 
 /* ---------- the programme ---------- */
 const WORKOUTS=[
- {id:'mon',n:1,name:'Push',focus:'Chest, shoulders, triceps',blurb:'One heavy press, then three supersets and a finisher.',slots:[
-  {g:'A',k:'bbbench',sets:4,reps:'6–8',rest:150,note:'Your main lift. Two warm-up sets first: the empty bar, then about half your working weight.'},
-  {g:'B1',k:'inclinedb',sets:3,reps:'8–10',rest:0},
-  {g:'B2',k:'cablechestfly',sets:3,reps:'12–15',rest:75},
-  {g:'C1',k:'dbshoulder',sets:3,reps:'8–10',rest:0},
-  {g:'C2',k:'lateral',sets:3,reps:'12–15',rest:75},
-  {g:'D1',k:'pushdown',sets:3,reps:'10–12',rest:0},
-  {g:'D2',k:'ohcable',sets:3,reps:'10–12',rest:60},
-  {g:'E',k:'dips',sets:2,reps:'as many as you can',rest:90,note:'Finisher. Stop one rep before your form breaks.'},
-  {g:'F',k:'cablecrunch',sets:3,reps:'12–15',rest:60}]},
- {id:'wed',n:2,name:'Legs',focus:'Quads, hamstrings, glutes, calves',blurb:'Squat heavy, then build the rest of the leg around it. Ends with a sled.',slots:[
-  {g:'A',k:'backsquat',sets:4,reps:'6–8',rest:150,note:'Your main lift. Two warm-up sets first: the empty bar, then about half your working weight.'},
+ {id:'mon',n:1,name:'Push',focus:'Chest, shoulders, triceps',blurb:'One heavy press, then three supersets that each stay at one station.',slots:[
+  {g:'A',k:'bbbench',main:true,sets:4,reps:'6–8',rest:150,note:'Your main lift. Two warm-up sets first: the empty bar, then about half your working weight.'},
+  {g:'B1',k:'inclinedb',at:'one incline bench, dumbbells',sets:3,reps:'8–10',rest:0,note:'Bring a lighter pair of dumbbells to the bench as well, for the flies.'},
+  {g:'B2',k:'dbfly',sets:3,reps:'12–15',rest:75,note:'Same bench, with the lighter pair.'},
+  {g:'C1',k:'dbshoulder',at:'the same bench set upright, dumbbells',sets:3,reps:'8–10',rest:0},
+  {g:'C2',k:'lateral',sets:3,reps:'12–15',rest:75,note:'Stand up beside the bench with a lighter pair.'},
+  {g:'D1',k:'pushdown',at:'one cable station, rope at the top',sets:3,reps:'10–12',rest:0},
+  {g:'D2',k:'ohcable',sets:3,reps:'10–12',rest:60,note:'Same cable and rope, and the pulley stays at the top. Turn to face away, rope behind your head, and lean forward.'},
+  {g:'E',k:'cablecrunch',sets:3,reps:'12–15',rest:60,note:'Same cable and rope again. Kneel facing it.'},
+  {g:'F',k:'dips',fin:true,sets:2,reps:'as many as you can',rest:90,note:'Finisher. Stop one rep before your form breaks.'}]},
+ {id:'wed',n:2,name:'Legs',focus:'Quads, hamstrings, glutes, calves',blurb:'Squat heavy, then work through the leg machines one at a time. Ends with a sled.',slots:[
+  {g:'A',k:'backsquat',main:true,sets:4,reps:'6–8',rest:150,note:'Your main lift. Two warm-up sets first: the empty bar, then about half your working weight.'},
   {g:'B',k:'revv',sets:3,reps:'10–12',rest:120},
   {g:'C',k:'rdl',sets:3,reps:'8–10',rest:90},
-  {g:'D1',k:'curl',sets:3,reps:'10–12',rest:0},
-  {g:'D2',k:'legext',sets:3,reps:'12–15',rest:75},
-  {g:'E1',k:'calfraise',sets:3,reps:'12–15',rest:0,note:'Pause 2 seconds at the bottom and 1 at the top of every rep.'},
-  {g:'E2',k:'knee',sets:3,reps:'10–15',rest:60},
-  {g:'F',k:'sled',sets:4,reps:'20 m',rest:75,note:'Finisher. If the turf is busy, swap to walking lunges.'}]},
- {id:'thu',n:3,name:'Pull',focus:'Back, rear shoulders, biceps, grip',blurb:'Pull-ups and a heavy row first, then detail work and a loaded carry.',slots:[
-  {g:'A',k:'pullup',sets:4,reps:'5–8',rest:150,note:'Your main lift. If you can’t get 5 clean reps, swap to the assisted pull-up machine.'},
+  {g:'D',k:'curl',sets:3,reps:'10–12',rest:60},
+  {g:'E',k:'legext',sets:3,reps:'12–15',rest:60},
+  {g:'F1',k:'calfraise',at:'the calf machine or a step, by a wall',sets:3,reps:'12–15',rest:0,note:'Pause 2 seconds at the bottom and 1 at the top of every rep.'},
+  {g:'F2',k:'tibialis',sets:3,reps:'15–20',rest:60,note:'Use the nearest wall or the frame of the machine.'},
+  {g:'G',k:'sled',fin:true,sets:4,reps:'20 m',rest:75,note:'Finisher. If the turf is busy, swap to walking lunges.'}]},
+ {id:'thu',n:3,name:'Pull',focus:'Back, rear shoulders, biceps, grip',blurb:'Pull-ups and two rows first, then two supersets that each stay in one spot, and a carry.',slots:[
+  {g:'A',k:'pullup',main:true,sets:4,reps:'5–8',rest:150,note:'Your main lift. If you can’t get 5 clean reps, swap to the assisted pull-up machine.'},
   {g:'B',k:'platerow',sets:4,reps:'8–10',rest:90},
-  {g:'C1',k:'row',sets:3,reps:'10–12',rest:0},
-  {g:'C2',k:'facepull',sets:3,reps:'12–15',rest:75},
-  {g:'D',k:'b21',sets:2,reps:'21',rest:90},
-  {g:'E1',k:'hammer',sets:3,reps:'10–12',rest:0},
-  {g:'E2',k:'fly',sets:3,reps:'12–15',rest:60},
-  {g:'F1',k:'farmer',sets:3,reps:'30 m',rest:0,note:'Finisher. As heavy as you can hold for the full distance.'},
-  {g:'F2',k:'pallof',sets:3,reps:'10 each side',rest:60}]},
- {id:'fb',n:4,name:'Full body',focus:'Whole body, with conditioning',blurb:'A heavy deadlift, two upper and lower pairings, and a three-move circuit.',slots:[
-  {g:'A',k:'deadlift',sets:4,reps:'5',rest:180,note:'Your main lift. Build up over two or three lighter sets first. Every rep starts from a dead stop on the floor.'},
-  {g:'B1',k:'walklunge',sets:3,reps:'10 each leg',rest:0},
-  {g:'B2',k:'dbbench',sets:3,reps:'8–10',rest:90},
-  {g:'C1',k:'pulldown',sets:3,reps:'10–12',rest:0},
-  {g:'C2',k:'ohp',sets:3,reps:'8–10',rest:90},
-  {g:'D1',k:'kbswing',sets:3,reps:'15',rest:0,note:'Circuit: swing, calf raise, plank, then rest. Three rounds.'},
-  {g:'D2',k:'seatedcalf',sets:3,reps:'15–20',rest:0},
+  {g:'C',k:'row',sets:3,reps:'10–12',rest:75},
+  {g:'D1',k:'facepull',at:'one cable station, rope up high',sets:3,reps:'12–15',rest:0},
+  {g:'D2',k:'straightarm',sets:3,reps:'12–15',rest:75,note:'Same cable and rope. Take a step back and keep your arms straight.'},
+  {g:'E',k:'b21',sets:2,reps:'21',rest:90},
+  {g:'F1',k:'hammer',at:'one spot on the dumbbell floor',sets:3,reps:'10–12',rest:0,note:'Bring your heaviest pair over as well, for the shrugs.'},
+  {g:'F2',k:'shrug',sets:3,reps:'12–15',rest:60},
+  {g:'G',k:'farmer',fin:true,sets:3,reps:'30 m',rest:75,note:'Finisher. As heavy as you can hold for the full distance.'}]},
+ {id:'fb',n:4,name:'Full body',focus:'Whole body, with conditioning',blurb:'A heavy deadlift, two supersets on one bench, and a circuit you do on the spot.',slots:[
+  {g:'A',k:'deadlift',main:true,sets:4,reps:'5',rest:180,note:'Your main lift. Build up over two or three lighter sets first. Every rep starts from a dead stop on the floor.'},
+  {g:'B1',k:'splitsquat',at:'one flat bench, dumbbells',sets:3,reps:'8 each leg',rest:0},
+  {g:'B2',k:'dbbench',sets:3,reps:'8–10',rest:90,note:'Same bench. Use a heavier pair than for the split squats.'},
+  {g:'C1',k:'dbrow',at:'the same bench, dumbbells',sets:3,reps:'10 each arm',rest:0},
+  {g:'C2',k:'dbshoulder',sets:3,reps:'8–10',rest:90,note:'Sit on the end of the bench, or set it upright if it adjusts.'},
+  {g:'D1',k:'kbswing',at:'one spot: a kettlebell, a weight plate and a mat',sets:3,reps:'15',rest:0,note:'Circuit: swing, calf raise, plank, then rest.'},
+  {g:'D2',k:'calfraise',sets:3,reps:'15–20',rest:0,note:'Stand with the balls of your feet on the weight plate and hold the kettlebell.'},
   {g:'D3',k:'plank',sets:3,reps:'30–45 sec',rest:60}]},
- {id:'det',n:5,extra:true,name:'Details',focus:'Calves, shins, forearms, rear delts, hips, lower abs',blurb:'The stubborn areas that the big lifts miss. All supersets, so it moves quickly.',slots:[
-  {g:'A1',k:'calfraise',sets:4,reps:'10–12',rest:0,note:'Heavy. Pause 2 seconds at the bottom and 1 at the top of every rep.'},
-  {g:'A2',k:'tibialis',sets:4,reps:'15–20',rest:60},
-  {g:'B1',k:'seatedcalf',sets:3,reps:'15–20',rest:0},
-  {g:'B2',k:'fly',sets:3,reps:'15',rest:60},
-  {g:'C1',k:'wristcurl',sets:3,reps:'15 each arm',rest:0},
-  {g:'C2',k:'reversecurl',sets:3,reps:'12',rest:60},
-  {g:'D1',k:'abduction',sets:3,reps:'15',rest:0},
+ {id:'det',n:5,extra:true,name:'Details',focus:'Calves, shins, forearms, rear delts, hips, lower abs',blurb:'The stubborn areas that the big lifts miss. Each superset stays at one station.',slots:[
+  {g:'A1',k:'calfraise',at:'the calf machine or a step, by a wall',sets:4,reps:'10–12',rest:0,note:'Heavy. Pause 2 seconds at the bottom and 1 at the top of every rep.'},
+  {g:'A2',k:'tibialis',sets:4,reps:'15–20',rest:60,note:'Use the nearest wall or the frame of the machine.'},
+  {g:'B',k:'seatedcalf',sets:3,reps:'15–20',rest:60},
+  {g:'C1',k:'wristcurl',at:'one bench, light dumbbells',sets:3,reps:'15 each arm',rest:0},
+  {g:'C2',k:'hammer',sets:3,reps:'12',rest:0},
+  {g:'C3',k:'dbreversefly',sets:3,reps:'15',rest:60,note:'Sit on the end of the same bench and lean forward.'},
+  {g:'D1',k:'abduction',at:'the hip machines, usually one dual machine or side by side',sets:3,reps:'15',rest:0},
   {g:'D2',k:'adduction',sets:3,reps:'15',rest:60},
-  {g:'E1',k:'woodchop',sets:3,reps:'12 each side',rest:0},
-  {g:'E2',k:'reversecrunch',sets:3,reps:'12–15',rest:60},
-  {g:'F',k:'deadhang',sets:2,reps:'as long as you can',rest:90,note:'Finisher for your grip.'}]}
+  {g:'E1',k:'woodchop',at:'one cable station, single handle',sets:3,reps:'12 each side',rest:0},
+  {g:'E2',k:'pallof',sets:3,reps:'10 each side',rest:60,note:'Same cable and handle. Lower the pulley to chest height.'},
+  {g:'F1',k:'hanglegraise',at:'a pull-up bar',sets:3,reps:'8–12',rest:0},
+  {g:'F2',k:'deadhang',sets:3,reps:'as long as you can',rest:90,note:'Stay on the bar straight after your leg raises if you can.'}]}
 ];
 const W=Object.fromEntries(WORKOUTS.map(w=>[w.id,w]));
 WORKOUTS.forEach(w=>{ w.long=(w.extra?'':'Workout '+w.n+' · ')+w.name; });
@@ -1206,10 +1218,21 @@ const sid=(w,slot)=>w+'|'+slot.k;
 function slotKey(w,slot){ const x=(S.swaps||{})[sid(w,slot)]; if(!x) return slot.k; if(x.d!=='always'&&x.d!==today()) return slot.k; return EX[x.k]?x.k:slot.k; }
 const rlab=k=>unitOf(k)==='sec'?'sec':(RLAB[k]||'reps');
 function repsText(slot,k){ return /[a-z]/i.test(slot.reps)?slot.reps:slot.reps+' '+(unitOf(k)==='sec'?'sec':'reps'); }
-function rxLine(slot,k){ return slot.sets+' sets · '+repsText(slot,k)+(slot.rest?' · rest '+mmss(slot.rest):''); }
-function groupsOf(w){ const out=[]; w.slots.forEach((s,i)=>{ const L=s.g[0]; const g=out[out.length-1]; if(g&&g.L===L) g.idx.push(i); else out.push({L,idx:[i]}); }); return out; }
-function groupOf(w,i){ return groupsOf(w).find(g=>g.idx.includes(i)); }
-function estMin(w){ const s=w.slots.reduce((t,x)=>t+x.sets*(50+x.rest),0); return Math.round((s/60+8)/5)*5; }
+const LEVELS={1:{n:'Light',d:'One set fewer on every exercise, no finisher, and about 10% lighter. Stop each set with 3 or 4 reps left.'},2:{n:'Moderate',d:'One set fewer on the main lift and no finisher. Stop each set with 2 or 3 reps left.'},3:{n:'Full',d:'The whole session as written. The last reps of each set should be hard.'}};
+const lvlFor=w=>(S.active&&S.active.w===w.id&&S.active.lvl)||S.level||3;
+function es(w,i){ const s=w.slots[i], L=lvlFor(w); if(L<3&&s.fin) return 0; if(L===2) return s.main?Math.max(2,s.sets-1):s.sets; if(L===1) return Math.max(2,s.sets-1); return s.sets; }
+const splitList=()=>(S.splits&&S.splits.d===today())?S.splits.list:[];
+const isSplit=(w,L)=>splitList().includes(w.id+'|'+L);
+const letterIdx=(w,L)=>w.slots.map((s,i)=>i).filter(i=>w.slots[i].g[0]===L&&es(w,i)>0);
+const letterRest=(w,L)=>Math.max(...w.slots.filter(s=>s.g[0]===L).map(s=>s.rest));
+const letterAt=(w,L)=>(w.slots.find(s=>s.g[0]===L&&s.at)||{}).at||'';
+function restFor(w,i){ const g=groupOf(w,i); return g.idx[g.idx.length-1]===i?letterRest(w,w.slots[i].g[0]):0; }
+function rxLine(w,i,k){ const slot=w.slots[i], r=restFor(w,i); return es(w,i)+' sets · '+repsText(slot,k)+(r?' · rest '+mmss(r):''); }
+function levelHTML(w){ const L=lvlFor(w); return `<div class="fld"><div class="seg big" role="group" aria-label="How hard to go today">${[1,2,3].map(n=>`<button data-a="level" data-n="${n}" aria-pressed="${L===n}">${LEVELS[n].n}</button>`).join('')}</div><p class="tiny">${LEVELS[L].d}</p></div>`; }
+function groupsOf(w){ const out=[]; w.slots.forEach((s,i)=>{ if(es(w,i)<1) return; const L=s.g[0]; const g=out[out.length-1]; if(g&&g.L===L&&!isSplit(w,L)) g.idx.push(i); else out.push({L,idx:[i]}); }); return out; }
+function groupOf(w,i){ return groupsOf(w).find(g=>g.idx.includes(i))||{L:w.slots[i].g[0],idx:[i]}; }
+function estMin(w){ const s=w.slots.reduce((t,x,i)=>t+es(w,i)*(50+x.rest),0); return Math.round((s/60+8)/5)*5; }
+const visCount=w=>w.slots.filter((s,i)=>es(w,i)>0).length;
 
 /* ---------- stats ---------- */
 function entries(k){return S.lifts.filter(x=>x.k===k)}
@@ -1336,7 +1359,7 @@ SCREENS.home=()=>{
   ${last&&JUSTDONE===last.id?summaryHTML(last,(last.w==='cardio'?'Cardio':W[last.w].name)+' done'):''}
   <div class="hero">
     <div><p class="eyebrow">${nx.extra?'Extra session':'Workout '+nx.n}</p><h2>${nx.name}</h2><p class="sub">${nx.focus||''}</p></div>
-    ${nx.slots.length?`<p class="tiny">About ${estMin(nx)} min · ${nx.slots.length} exercises · ${nameOf(slotKey(nx.id,nx.slots[0]))} first</p>`:''}
+    ${nx.slots.length?`${levelHTML(nx)}<p class="tiny">About ${estMin(nx)} min · ${visCount(nx)} exercises · ${nameOf(slotKey(nx.id,nx.slots[0]))} first</p>`:''}
     ${a?`<button class="btn" data-a="openw" data-w="${nx.id}">Continue workout</button>`:`<button class="btn" data-a="start" data-w="${nx.id}">Start workout</button><button class="btn ghost small" data-a="openw" data-w="${nx.id}">Look through it first</button>`}
   </div>
   <div class="section"><div class="week">${days}</div>
@@ -1366,18 +1389,22 @@ SCREENS.workout=c=>{
   const w=W[c.w], a=S.active, sk=skipList();
   const lastS=(S.sessions||[]).filter(x=>x.w===w.id).sort((x,y)=>y.start-x.start)[0];
   const row=i=>{ const s=w.slots[i], k=slotKey(w.id,s), d=doneToday(k), skipped=sk.includes(sid(w.id,s));
-    return `<button class="row${skipped?' skipped':''}" data-a="openex" data-w="${w.id}" data-i="${i}"><span class="tag">${s.g}</span><span class="main"><b>${esc(nameOf(k))}</b><span>${skipped?'Skipped today':s.sets+' × '+repsText(s,k)+(k!==s.k?' · swapped':'')}</span></span><span class="meta${d>=s.sets?' ok':''}">${skipped?'':d+'/'+s.sets}</span>${CHEV}</button>`; };
-  const list=groupsOf(w).map(g=>g.idx.length===1?row(g.idx[0]):`<div class="grp"><p class="cap">${g.idx.length>2?'Circuit':'Superset'} · back to back, then rest ${mmss(w.slots[g.idx[g.idx.length-1]].rest)}</p>${g.idx.map(row).join('')}</div>`).join('');
+    const n=es(w,i);
+    return `<button class="row${skipped?' skipped':''}" data-a="openex" data-w="${w.id}" data-i="${i}"><span class="tag">${s.g}</span><span class="main"><b>${esc(nameOf(k))}</b><span>${skipped?'Skipped today':n+' × '+repsText(s,k)+(k!==s.k?' · swapped':'')}</span></span><span class="meta${d>=n?' ok':''}">${skipped?'':d+'/'+n}</span>${CHEV}</button>`; };
+  const dropped=w.slots.filter((s,i)=>es(w,i)<1).map(s=>nameOf(slotKey(w.id,s)));
+  const list=groupsOf(w).map(g=>g.idx.length===1?row(g.idx[0]):`<div class="grp"><p class="cap">${g.idx.length>2?'Circuit':'Superset'} · rest ${mmss(letterRest(w,g.L))} after each round</p>${letterAt(w,g.L)?`<p class="where">Stay at ${letterAt(w,g.L)}</p>`:''}${g.idx.map(row).join('')}</div>`).join('');
   return `${topbar('Back')}
   <div><p class="eyebrow">${w.extra?'Extra session':'Workout '+w.n} · about ${estMin(w)} min</p><h1>${w.name}</h1><p class="sub">${w.focus}. ${w.blurb}</p></div>
+  ${levelHTML(w)}
   ${lastS&&JUSTDONE===lastS.id?summaryHTML(lastS,w.name+' done'):''}
   ${!a?`<button class="btn" data-a="start" data-w="${w.id}">Start workout</button>`:a.w!==w.id?`<p class="note">${W[a.w].long} is still running. Finish it from the bar at the top before starting this one.</p>`:''}
   <div class="rows listwrap">${cardioRow(w.id,'warm')}${list}${cardioRow(w.id,'cool')}</div>
+  ${dropped.length?`<p class="tiny">Left out at ${LEVELS[lvlFor(w)].n.toLowerCase()} intensity: ${dropped.map(esc).join(', ')}.</p>`:''}
   ${a&&a.w===w.id?`<button class="btn" data-a="finish">Finish workout</button><button class="link" data-a="cancel" style="align-self:center">Cancel this workout</button>`:''}
   ${lastS&&JUSTDONE!==lastS.id?`<p class="tiny">Last done ${fmtD(lastS.d)}: ${dur(lastS.end-lastS.start)}, ${lastS.sets} sets.</p>`:''}`;
 };
 function nextTarget(w,i){
-  const sk=skipList(), ok=j=>!sk.includes(sid(w.id,w.slots[j])), left=j=>ok(j)&&doneToday(slotKey(w.id,w.slots[j]))<w.slots[j].sets;
+  const sk=skipList(), ok=j=>es(w,j)>0&&!sk.includes(sid(w.id,w.slots[j])), left=j=>ok(j)&&doneToday(slotKey(w.id,w.slots[j]))<es(w,j);
   const g=groupOf(w,i), p=g.idx.indexOf(i);
   if(g.idx.length>1){
     for(let q=p+1;q<g.idx.length;q++) if(ok(g.idx[q])) return g.idx[q];
@@ -1390,8 +1417,10 @@ function setsHTML(w,i){
   const slot=w.slots[i], k=slotKey(w.id,slot), u=unitOf(k), lu=u==='kg'&&isLb(k), t=today();
   const todays=entries(k).filter(x=>x.d===t), past=sessions(k).filter(s=>s.d<t), last=past[past.length-1];
   const shown=x=>x?(lu?(x.lb!=null?x.lb:toLb(x.w)):x.w):'';
-  const src=todays.length?[...todays].sort((a,b)=>b.s-a.s)[0]:last?last.sets[0]:null, lastW=shown(src);
-  const n=Math.max(slot.sets,UI.extra[k]||0,...todays.map(x=>x.s));
+  const src=todays.length?[...todays].sort((a,b)=>b.s-a.s)[0]:last?last.sets[0]:null, L=lvlFor(w), nSets=es(w,i);
+  let lastW=shown(src), lightNote='';
+  if(L===1&&!todays.length&&last&&u==='kg'&&!RLAB[k]&&+lastW>0){ const step=lu?5:2.5, lw=Math.max(step,Math.round(+lastW*0.9/step)*step); if(lw<+lastW){ lightNote=`<p class="hint">Light day: filled in at ${lw} ${lu?'lb':'kg'}, about 10% under last time. Change it if that feels wrong.</p>`; lastW=lw; } }
+  const n=Math.max(nSets,UI.extra[k]||0,...todays.map(x=>x.s));
   const ph=(slot.reps.match(/^[\d–]+/)||[''])[0], rl=rlab(k);
   let rows='';
   for(let s=1;s<=n;s++){
@@ -1404,20 +1433,21 @@ function setsHTML(w,i){
       ${lu?`<div class="conv">${wv!==''&&+wv>0?'= '+toKg(+wv)+' kg':''}</div>`:''}</div>`;
   }
   let hint='';
-  if(last&&u==='kg'&&!RLAB[k]){ const top=+((slot.reps.match(/(\d+)(?!.*\d)/)||[])[1]||0); const ws=new Set(last.sets.map(x=>x.w));
-    if(top&&last.sets.length>=slot.sets&&ws.size===1&&last.sets.every(x=>x.r>=top)) hint=`<p class="hint">You hit ${top} on every set last time. Add the smallest weight step today.</p>`; }
+  if(L===3&&last&&u==='kg'&&!RLAB[k]){ const top=+((slot.reps.match(/(\d+)(?!.*\d)/)||[])[1]||0); const ws=new Set(last.sets.map(x=>x.w));
+    if(top&&last.sets.length>=nSets&&ws.size===1&&last.sets.every(x=>x.r>=top)) hint=`<p class="hint">You hit ${top} on every set last time. Add the smallest weight step today.</p>`; }
   return `<div class="section"><div class="sethead"><p class="eyebrow">Log your sets</p>${u==='kg'?`<div class="seg" role="group" aria-label="Weight unit on this machine"><button data-a="unit" data-u="kg" aria-pressed="${!lu}">kg</button><button data-a="unit" data-u="lb" aria-pressed="${lu}">lb</button></div>`:''}</div>
     <div class="sets">${rows}</div>
     <button class="link" data-a="addset" style="align-self:flex-start">Add a set</button>
-    ${statHTML(k)}${hint}</div>`;
+    ${statHTML(k)}${hint}${lightNote}</div>`;
 }
 SCREENS.ex=c=>{
   const w=W[c.w], i=c.i, slot=w.slots[i], k=slotKey(w.id,slot), e=EX[k], id=sid(w.id,slot), skipped=skipList().includes(id);
-  const g=groupOf(w,i), others=g.idx.filter(j=>j!==i), nt=nextTarget(w,i);
+  const g=groupOf(w,i), others=g.idx.filter(j=>j!==i), nt=nextTarget(w,i), L=slot.g[0], whole=letterIdx(w,L), split=isSplit(w,L), lv=lvlFor(w), vis=w.slots.map((s,j)=>j).filter(j=>es(w,j)>0);
   const ntLabel=nt==null?'Back to workout':(nt<=i?'Back to ':'Next: ')+w.slots[nt].g+' · '+nameOf(slotKey(w.id,w.slots[nt]));
   return `${topbar(w.name,`<button class="chip" data-a="swap">Swap</button><button class="chip" data-a="${skipped?'unskip':'skip'}">${skipped?'Undo skip':'Skip'}</button>`)}
-  <div><p class="eyebrow">${slot.g} · ${i+1} of ${w.slots.length}</p><h1 style="font-size:32px">${esc(e.name)}</h1><p class="sub num">${rxLine(slot,k)}</p>${k!==slot.k?`<p class="tiny" style="color:var(--accent-ink);font-weight:600">Swapped in for ${esc(nameOf(slot.k))}</p>`:''}</div>
-  ${others.length?`<p class="note">${others.length>1?'Circuit':'Superset'} with ${others.map(j=>w.slots[j].g+' '+esc(nameOf(slotKey(w.id,w.slots[j])))).join(' and ')}. Do one set of each back to back, then rest ${mmss(w.slots[g.idx[g.idx.length-1]].rest)}.</p>`:''}
+  <div><p class="eyebrow">${slot.g} · ${vis.indexOf(i)+1} of ${vis.length}${lv<3?' · '+LEVELS[lv].n+' day':''}</p><h1 style="font-size:32px">${esc(e.name)}</h1><p class="sub num">${rxLine(w,i,k)}</p>${k!==slot.k?`<p class="tiny" style="color:var(--accent-ink);font-weight:600">Swapped in for ${esc(nameOf(slot.k))}</p>`:''}</div>
+  ${others.length?`<div class="note"><p>${others.length>1?'Circuit':'Superset'} with ${others.map(j=>w.slots[j].g+' '+esc(nameOf(slotKey(w.id,w.slots[j])))).join(' and ')}${letterAt(w,L)?', at '+letterAt(w,L):''}. One set of each back to back, then rest ${mmss(letterRest(w,L))}.</p><button class="link" data-a="split" data-l="${L}">Equipment too far apart? Do them one at a time today</button></div>`:split&&whole.length>1?`<div class="note"><p>Split up for today: finish all your sets here, resting ${mmss(letterRest(w,L))} between them, then move on.</p><button class="link" data-a="unsplit" data-l="${L}">Put the superset back together</button></div>`:''}
+  ${lv<3?`<p class="note">${lv===1?'Light day. Stop each set with 3 or 4 reps left.':'Moderate day. Stop each set with 2 or 3 reps left.'}</p>`:''}
   ${slot.note?`<p class="note">${slot.note}</p>`:''}
   ${skipped?`<div class="card soft"><p><b>Skipped for today.</b> It will be noted in your workout summary.</p><button class="btn ghost small" data-a="unskip">Equipment free? Undo skip</button></div>`:`
   <div class="section">${framesHTML(e)}</div>
@@ -1456,7 +1486,7 @@ SCREENS.progress=()=>{
   GROUPS.forEach(([id,name])=>{ const ks=Object.keys(EX).filter(k=>GRP[k]===id&&entries(k).length); if(!ks.length) return;
     pb+=`<tr class="g"><th colspan="3">${name}</th></tr>`+ks.map(k=>{const b=best(entries(k),unitOf(k)); return `<tr><td>${esc(nameOf(k))}</td><td>${fmtSet(b,k)}</td><td class="muted">${fmtD(b.d)}</td></tr>`;}).join(''); });
   const line=x=>x.w==='cardio'?`${x.cmin} min${x.ctype?' '+x.ctype.toLowerCase():''}${x.dist?', '+x.dist+' km':''}${x.cal?', '+x.cal+' cal':''}`
-    :`${dur(x.end-x.start)}, ${x.sets} sets, ${x.vol.toLocaleString('en-AU')} kg${x.cmin?`, ${x.cmin} min cardio`:''}${x.pbs?`, ${x.pbs} PB${x.pbs>1?'s':''}`:''}${x.skipped&&x.skipped.length?`, skipped ${x.skipped.map(nameOf).join(', ')}`:''}`;
+    :`${x.lvl&&x.lvl<3?LEVELS[x.lvl].n+' day, ':''}${dur(x.end-x.start)}, ${x.sets} sets, ${x.vol.toLocaleString('en-AU')} kg${x.cmin?`, ${x.cmin} min cardio`:''}${x.pbs?`, ${x.pbs} PB${x.pbs>1?'s':''}`:''}${x.skipped&&x.skipped.length?`, skipped ${x.skipped.map(nameOf).join(', ')}`:''}`;
   return `<div><p class="eyebrow">Your training record</p><h1>Progress</h1></div>
   <div class="tiles"><div class="tile"><small>Weights this week</small><b>${st.thisWeek}<span class="muted" style="font-size:16px;font-weight:400"> of 3</span></b></div><div class="tile"><small>Extras this week</small><b>${st.extras}</b></div><div class="tile"><small>Weeks in a row</small><b>${st.streak}</b></div>
     <div class="tile"><small>Last 30 days</small><b>${st.last30}</b></div><div class="tile"><small>Average session</small><b>${st.avg?Math.round(st.avg/60000):0}<span class="muted" style="font-size:16px;font-weight:400"> min</span></b></div><div class="tile"><small>Cardio this week</small><b>${st.cmin}<span class="muted" style="font-size:16px;font-weight:400"> min</span></b></div></div>
@@ -1481,9 +1511,10 @@ SCREENS.guide=()=>`${topbar('Back')}
   <div class="prose"><h3>How a session runs</h3><ul>
     <li><b>Warm-up.</b> Five easy minutes on a bike or treadmill, then two lighter sets of your first lift.</li>
     <li><b>A is the main lift.</b> Heavy, low reps, long rests. This is where strength is built, so it gets your best effort.</li>
-    <li><b>B, C and D are supersets.</b> Two exercises back to back with no rest between them, then rest. B1, B2, rest, repeat. It keeps your heart rate up and gets more work into the hour.</li>
+    <li><b>The lettered pairs are supersets.</b> Two exercises back to back with no rest between them, then rest. B1, B2, rest, repeat. Each pair uses one station, so you set up once and stay there. If the gym is busy, open either exercise and choose to do them one at a time.</li>
     <li><b>The last block is a finisher.</b> Short and hard: dips, a sled, a carry or a circuit.</li>
     <li><b>Finish with a 10 minute incline walk</b> if you have time. Skip it after Legs.</li></ul></div>
+  <div class="prose"><h3>How hard to go</h3><p>Pick an intensity on the Today screen or at the top of any workout. You can change it mid-session.</p><ul><li><b>Full.</b> ${LEVELS[3].d}</li><li><b>Moderate.</b> ${LEVELS[2].d}</li><li><b>Light.</b> ${LEVELS[1].d}</li></ul><p>A light session you finish beats a full one you skip. Use Full when you feel good, not as the default you have to live up to.</p></div>
   <div class="prose"><h3>Picking a weight</h3><p>Choose a weight where the last two reps of each set are hard but still look like the drawing. On the main lift, finish each set knowing you had one or two reps left. On everything else, the last set can go until your form is about to slip.</p><p><b>When to go up.</b> Once you hit the top of the rep range on every set, add the smallest weight step next time. The app tells you when.</p></div>
   <div class="prose"><h3>Free weights</h3><p>Squats, bench and deadlifts are in here because they do more than machines. Start each one with the empty bar, set the safety arms, and add weight slowly. If a rack is taken or a lift doesn’t feel right on the day, tap Swap. Every exercise has machine, cable and dumbbell alternatives.</p></div>
   <div class="prose"><h3>Calves and other stubborn areas</h3><p>Calves, forearms and rear shoulders respond to frequency and slow reps. Calves are trained in Legs, Full body and Details. Pause at the bottom and top of every rep and don’t bounce.</p></div>
@@ -1502,15 +1533,16 @@ function logSet(s,row){
   const entry={d,k,s,w,r,t:Date.now()}; if(lu) entry.lb=raw;
   const isPB=!!(prev&&better(entry,prev,u)); if(isPB) entry.pb=1;
   S.lifts=[...others,entry];
-  if(!S.active) S.active={w:x.w.id,start:Date.now()};
+  if(!S.active) S.active={w:x.w.id,start:Date.now(),lvl:S.level||3};
   persist();
   if(isPB) toast('New personal best');
-  if(x.slot.rest>0) startRest(x.slot.rest,nameOf(k)); else { initAudio(); const nt=nextTarget(x.w,x.i); if(nt!=null&&nt!==x.i&&!isPB) toast('Now '+x.w.slots[nt].g+' · '+nameOf(slotKey(x.w.id,x.w.slots[nt]))); }
+  const rst=restFor(x.w,x.i);
+  if(rst>0) startRest(rst,nameOf(k)); else { initAudio(); const nt=nextTarget(x.w,x.i); if(nt!=null&&nt!==x.i&&!isPB) toast('Now '+x.w.slots[nt].g+' · '+nameOf(slotKey(x.w.id,x.w.slots[nt]))); }
   render();
 }
 async function startWorkout(w){
   if(S.active&&S.active.w!==w){ if(!await ask('Finish '+W[S.active.w].long+' first?','Finish and start',false,'It is still running. Finishing saves it to your log.')) return; await finishWorkout(true); }
-  if(!S.active){ S.active={w,start:Date.now()}; persist(); }
+  if(!S.active){ S.active={w,start:Date.now(),lvl:S.level||3}; persist(); }
   JUSTDONE=null; NAV.tab='workouts'; NAV.stack=[{v:'workout',w}]; UI.open={}; render(true);
 }
 async function finishWorkout(silent){
@@ -1523,9 +1555,10 @@ async function finishWorkout(silent){
   if(!silent&&!await ask('Finish '+W[a.w].long+'?','Finish workout')) return;
   const lastT=Math.max(...list.map(x=>x.t),...cl.map(x=>x.t)); if(end-lastT>2*3600000) end=lastT+10*60000;
   const m=metrics(list), skipped=skipList().filter(x=>x.startsWith(a.w+'|')).map(x=>x.split('|')[1]), mainC=cl.find(x=>x.part==='main')||{};
-  const sess={id:String(a.start),w:a.w,d:today(),start:a.start,end,...m,cmin:cl.reduce((t,x)=>t+(x.min||0),0),skipped,dist:Math.round(cl.reduce((t,x)=>t+(x.dist||0),0)*100)/100,cal:cl.reduce((t,x)=>t+(x.cal||0),0),hr:mainC.hr||0,rpe:mainC.rpe||0,ctype:mainC.type||''};
+  const sess={id:String(a.start),w:a.w,d:today(),start:a.start,end,lvl:a.w==='cardio'?0:lvlFor(W[a.w]),...m,cmin:cl.reduce((t,x)=>t+(x.min||0),0),skipped,dist:Math.round(cl.reduce((t,x)=>t+(x.dist||0),0)*100)/100,cal:cl.reduce((t,x)=>t+(x.cal||0),0),hr:mainC.hr||0,rpe:mainC.rpe||0,ctype:mainC.type||''};
   S.sessions=[...(S.sessions||[]),sess]; S.active=null; JUSTDONE=sess.id;
   S.skips={d:today(),list:skipList().filter(x=>!x.startsWith(a.w+'|'))};
+  S.splits={d:today(),list:splitList().filter(x=>!x.startsWith(a.w+'|'))};
   stopRest(); persist();
   if(!silent){ NAV.tab='home'; NAV.stack=[]; render(true); } else render();
 }
@@ -1729,10 +1762,13 @@ const ACT={
   start:t=>startWorkout(t.dataset.w), finish:()=>finishWorkout(false),
   cancel:async()=>{ if(!S.active) return; if(!await ask('Cancel this workout?','Cancel workout',true,'The timer is thrown away and nothing goes in your log. Sets you saved stay in your exercise history.')) return; S.active=null; S.skips={d:today(),list:[]}; stopRest(); persist(); render(); },
   openex:t=>go({v:'ex',w:t.dataset.w,i:+t.dataset.i}), info:t=>go({v:'info',k:t.dataset.k}),
-  prevex:()=>{ const c=cur(); if(c.i>0){ NAV.stack[NAV.stack.length-1]={v:'ex',w:c.w,i:c.i-1}; UI.open={}; render(true); } },
+  prevex:()=>{ const c=cur(), w=W[c.w]; let j=c.i-1; while(j>=0&&es(w,j)<1) j--; if(j>=0){ NAV.stack[NAV.stack.length-1]={v:'ex',w:c.w,i:j}; UI.open={}; render(true); } },
+  level:t=>{ S.level=+t.dataset.n; if(S.active) S.active.lvl=S.level; persist(); render(); },
+  split:t=>{ const x=slotCtx(); S.splits={d:today(),list:[...splitList().filter(v=>v!==x.w.id+'|'+t.dataset.l),x.w.id+'|'+t.dataset.l]}; persist(); render(); },
+  unsplit:t=>{ const x=slotCtx(); S.splits={d:today(),list:splitList().filter(v=>v!==x.w.id+'|'+t.dataset.l)}; persist(); render(); },
   nextex:t=>{ const c=cur(); if(t.dataset.n===''){ back(); return; } NAV.stack[NAV.stack.length-1]={v:'ex',w:c.w,i:+t.dataset.n}; UI.open={}; render(true); },
   save:t=>logSet(+t.dataset.s,t.closest('.setrow')), hold:t=>startHold(+t.dataset.s),
-  addset:()=>{ const x=slotCtx(); UI.extra[x.k]=Math.max(x.slot.sets,UI.extra[x.k]||0,...entries(x.k).filter(e=>e.d===today()).map(e=>e.s))+1; render(); },
+  addset:()=>{ const x=slotCtx(); UI.extra[x.k]=Math.max(es(x.w,x.i),UI.extra[x.k]||0,...entries(x.k).filter(e=>e.d===today()).map(e=>e.s))+1; render(); },
   unit:t=>{ const x=slotCtx(); S.units=S.units||{}; S.units[x.k]=t.dataset.u; persist(); render(); },
   skip:()=>toggleSkip(true), unskip:()=>toggleSkip(false), swap:()=>openSwap(),
   swapmode:t=>{ UI.swapMode=t.dataset.m; t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t)); },

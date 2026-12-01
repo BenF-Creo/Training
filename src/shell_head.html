@@ -133,6 +133,12 @@ p{margin:0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
 .seg button{height:28px;min-width:38px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;background:var(--bg)}
+.seg.big button{height:40px;font-size:14px;color:var(--ink)}
+.seg.big button[aria-pressed="true"]{background:var(--accent-ink);color:#fff}
+.where{font-size:13px;color:var(--muted);padding-top:2px}
+.note{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.note .link{color:var(--accent-ink);font-size:13px}
 .setrow{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center}
 .setrow.one{grid-template-columns:26px minmax(0,1fr) 48px}
 .setrow.hold{grid-template-columns:26px minmax(0,1fr) auto 48px}

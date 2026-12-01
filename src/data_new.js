@@ -19,6 +19,11 @@ const NEW_EX=[
   doit:['Sweep your hands forward and together in a wide arc, as if hugging a tree.','Squeeze your chest hard for a second when your hands meet.','Open back out slowly until you feel a stretch across your chest.'],
   feel:'Chest, especially the inner part. A stretch at the start, a squeeze at the end.',
   avoid:['Bending and straightening your elbows (that turns it into a press).','Shoulders rolling forward.','Going so heavy you lean and lunge.']},
+ {k:'dbfly',pose:'cablechestfly',name:'Dumbbell chest fly',view:'Viewed from above. Lying on the bench, your arms open wide and close over your chest.',
+  setup:['Lie back on the bench with a light dumbbell in each hand, arms straight up over your chest, palms facing each other.','Bend your elbows slightly and lock that bend in.','Use about half the weight you press.'],
+  doit:['Open your arms out to the sides in a wide arc until you feel a stretch across your chest.','Stop when your hands are about level with your chest. Don’t go lower.','Squeeze your chest to bring the dumbbells back together over you.'],
+  feel:'A stretch across the chest on the way down, a squeeze on the way up.',
+  avoid:['Going heavy. This is a stretch and squeeze, not a press.','Straight, locked elbows.','Dropping your hands below shoulder level.']},
  {k:'dips',unit:'bw',name:'Parallel bar dip',
   setup:['Grab the parallel bars and jump or step up so your arms are straight.','Lean your chest slightly forward and cross your ankles behind you.','Too hard for now? Use the assisted dip machine, or swap to push-ups.'],
   doit:['Bend your elbows and lower until your upper arms are about level with the floor.','Push back up until your arms are straight.','Stop the set when you can no longer control the way down.'],
@@ -180,7 +185,7 @@ const unitOf=k=>UNIT[k]||'kg';
 
 /* muscle groups and equipment */
 const GROUPS=[
- ['chest','Chest','bbbench chest isochest mtschest inclinechest dbbench inclinedb smithbench cablechestfly pecdeck dips pushup'],
+ ['chest','Chest','bbbench chest isochest mtschest inclinechest dbbench inclinedb smithbench dbfly cablechestfly pecdeck dips pushup'],
  ['shoulders','Shoulders','ohp shoulder isoshoulder mtsshoulder smithshoulder dbshoulder arnold lateral machlateral cablelateral seatedlateral fly cablefly dbreversefly facepull shrug'],
  ['triceps','Triceps','pushdown ropepush barpush singlepush ohext ohcable skullcrusher'],
  ['back','Back','pullup chinup assistpull pulldown isopull mtspull closepull underpull singlepull straightarm bbrow platerow isorowover mtsrow tbar row widerow singlerow machrow dbrow'],
@@ -196,7 +201,7 @@ const GNAME=Object.fromEntries(GROUPS.map(g=>[g[0],g[1]]));
 const EQTAGS=[
  ['Machine','chest isochest mtschest inclinechest pecdeck shoulder isoshoulder mtsshoulder machlateral fly assistpull isopull mtspull platerow isorowover mtsrow tbar machrow preacher revv hacksquat pendulum legpress singlelegpress seatedlegpress linlegpress legext singleext curl singlecurl lyingcurl singlelyingcurl backext abduction adduction calfraise seatedcalf legpresscalf knee smithbench smithshoulder smithsquat smithrdl sled'],
  ['Cable','cablechestfly cablelateral cablefly facepull pushdown ropepush barpush singlepush ohcable pulldown closepull underpull singlepull straightarm row widerow singlerow cablecurl pallof cablecrunch woodchop'],
- ['Dumbbell','dbbench inclinedb dbshoulder arnold lateral seatedlateral dbreversefly shrug ohext dbrow bicep inclinecurl hammer wristcurl farmer goblet splitsquat walklunge stepup rdl singlecalf kbswing'],
+ ['Dumbbell','dbfly dbbench inclinedb dbshoulder arnold lateral seatedlateral dbreversefly shrug ohext dbrow bicep inclinecurl hammer wristcurl farmer goblet splitsquat walklunge stepup rdl singlecalf kbswing'],
  ['Barbell','bbbench ohp skullcrusher bbrow b21 ezcurl reversecurl backsquat deadlift barbellrdl hipthrust'],
  ['Bodyweight','dips pushup pullup chinup deadhang tibialis plank sideplank hangknee hanglegraise reversecrunch abwheel']
 ];
@@ -204,7 +209,7 @@ const EQP={}; EQTAGS.forEach(([t,ks])=>ks.split(' ').forEach(k=>{EQP[k]=t;}));
 
 /* best alternatives for the new exercises (older ones use SWAPS) */
 const ALTS={
- bbbench:'dbbench smithbench chest isochest mtschest', cablechestfly:'pecdeck inclinechest pushup', dips:'pushup pushdown', inclinedb:'inclinechest dbbench bbbench',
+ bbbench:'dbbench smithbench chest isochest mtschest', cablechestfly:'dbfly pecdeck inclinechest pushup', dbfly:'cablechestfly pecdeck', shrug:'farmer', straightarm:'pulldown closepull', dbrow:'row machrow platerow', splitsquat:'walklunge stepup goblet', dbreversefly:'fly cablefly facepull', hanglegraise:'knee hangknee reversecrunch', dips:'pushup pushdown', inclinedb:'inclinechest dbbench bbbench',
  dbshoulder:'ohp shoulder isoshoulder mtsshoulder arnold smithshoulder', ohp:'dbshoulder shoulder isoshoulder smithshoulder', ohcable:'ohext skullcrusher ropepush',
  pullup:'assistpull chinup pulldown isopull mtspull', bbrow:'platerow tbar dbrow row', facepull:'fly cablefly dbreversefly', hammer:'bicep ezcurl cablecurl inclinecurl preacher',
  farmer:'deadhang shrug', backsquat:'smithsquat hacksquat revv legpress goblet', walklunge:'splitsquat stepup singlelegpress', deadlift:'barbellrdl rdl hipthrust backext',
@@ -222,56 +227,57 @@ function altsFor(k){
 
 /* ---------- the programme ---------- */
 const WORKOUTS=[
- {id:'mon',n:1,name:'Push',focus:'Chest, shoulders, triceps',blurb:'One heavy press, then three supersets and a finisher.',slots:[
-  {g:'A',k:'bbbench',sets:4,reps:'6–8',rest:150,note:'Your main lift. Two warm-up sets first: the empty bar, then about half your working weight.'},
-  {g:'B1',k:'inclinedb',sets:3,reps:'8–10',rest:0},
-  {g:'B2',k:'cablechestfly',sets:3,reps:'12–15',rest:75},
-  {g:'C1',k:'dbshoulder',sets:3,reps:'8–10',rest:0},
-  {g:'C2',k:'lateral',sets:3,reps:'12–15',rest:75},
-  {g:'D1',k:'pushdown',sets:3,reps:'10–12',rest:0},
-  {g:'D2',k:'ohcable',sets:3,reps:'10–12',rest:60},
-  {g:'E',k:'dips',sets:2,reps:'as many as you can',rest:90,note:'Finisher. Stop one rep before your form breaks.'},
-  {g:'F',k:'cablecrunch',sets:3,reps:'12–15',rest:60}]},
- {id:'wed',n:2,name:'Legs',focus:'Quads, hamstrings, glutes, calves',blurb:'Squat heavy, then build the rest of the leg around it. Ends with a sled.',slots:[
-  {g:'A',k:'backsquat',sets:4,reps:'6–8',rest:150,note:'Your main lift. Two warm-up sets first: the empty bar, then about half your working weight.'},
+ {id:'mon',n:1,name:'Push',focus:'Chest, shoulders, triceps',blurb:'One heavy press, then three supersets that each stay at one station.',slots:[
+  {g:'A',k:'bbbench',main:true,sets:4,reps:'6–8',rest:150,note:'Your main lift. Two warm-up sets first: the empty bar, then about half your working weight.'},
+  {g:'B1',k:'inclinedb',at:'one incline bench, dumbbells',sets:3,reps:'8–10',rest:0,note:'Bring a lighter pair of dumbbells to the bench as well, for the flies.'},
+  {g:'B2',k:'dbfly',sets:3,reps:'12–15',rest:75,note:'Same bench, with the lighter pair.'},
+  {g:'C1',k:'dbshoulder',at:'the same bench set upright, dumbbells',sets:3,reps:'8–10',rest:0},
+  {g:'C2',k:'lateral',sets:3,reps:'12–15',rest:75,note:'Stand up beside the bench with a lighter pair.'},
+  {g:'D1',k:'pushdown',at:'one cable station, rope at the top',sets:3,reps:'10–12',rest:0},
+  {g:'D2',k:'ohcable',sets:3,reps:'10–12',rest:60,note:'Same cable and rope, and the pulley stays at the top. Turn to face away, rope behind your head, and lean forward.'},
+  {g:'E',k:'cablecrunch',sets:3,reps:'12–15',rest:60,note:'Same cable and rope again. Kneel facing it.'},
+  {g:'F',k:'dips',fin:true,sets:2,reps:'as many as you can',rest:90,note:'Finisher. Stop one rep before your form breaks.'}]},
+ {id:'wed',n:2,name:'Legs',focus:'Quads, hamstrings, glutes, calves',blurb:'Squat heavy, then work through the leg machines one at a time. Ends with a sled.',slots:[
+  {g:'A',k:'backsquat',main:true,sets:4,reps:'6–8',rest:150,note:'Your main lift. Two warm-up sets first: the empty bar, then about half your working weight.'},
   {g:'B',k:'revv',sets:3,reps:'10–12',rest:120},
   {g:'C',k:'rdl',sets:3,reps:'8–10',rest:90},
-  {g:'D1',k:'curl',sets:3,reps:'10–12',rest:0},
-  {g:'D2',k:'legext',sets:3,reps:'12–15',rest:75},
-  {g:'E1',k:'calfraise',sets:3,reps:'12–15',rest:0,note:'Pause 2 seconds at the bottom and 1 at the top of every rep.'},
-  {g:'E2',k:'knee',sets:3,reps:'10–15',rest:60},
-  {g:'F',k:'sled',sets:4,reps:'20 m',rest:75,note:'Finisher. If the turf is busy, swap to walking lunges.'}]},
- {id:'thu',n:3,name:'Pull',focus:'Back, rear shoulders, biceps, grip',blurb:'Pull-ups and a heavy row first, then detail work and a loaded carry.',slots:[
-  {g:'A',k:'pullup',sets:4,reps:'5–8',rest:150,note:'Your main lift. If you can’t get 5 clean reps, swap to the assisted pull-up machine.'},
+  {g:'D',k:'curl',sets:3,reps:'10–12',rest:60},
+  {g:'E',k:'legext',sets:3,reps:'12–15',rest:60},
+  {g:'F1',k:'calfraise',at:'the calf machine or a step, by a wall',sets:3,reps:'12–15',rest:0,note:'Pause 2 seconds at the bottom and 1 at the top of every rep.'},
+  {g:'F2',k:'tibialis',sets:3,reps:'15–20',rest:60,note:'Use the nearest wall or the frame of the machine.'},
+  {g:'G',k:'sled',fin:true,sets:4,reps:'20 m',rest:75,note:'Finisher. If the turf is busy, swap to walking lunges.'}]},
+ {id:'thu',n:3,name:'Pull',focus:'Back, rear shoulders, biceps, grip',blurb:'Pull-ups and two rows first, then two supersets that each stay in one spot, and a carry.',slots:[
+  {g:'A',k:'pullup',main:true,sets:4,reps:'5–8',rest:150,note:'Your main lift. If you can’t get 5 clean reps, swap to the assisted pull-up machine.'},
   {g:'B',k:'platerow',sets:4,reps:'8–10',rest:90},
-  {g:'C1',k:'row',sets:3,reps:'10–12',rest:0},
-  {g:'C2',k:'facepull',sets:3,reps:'12–15',rest:75},
-  {g:'D',k:'b21',sets:2,reps:'21',rest:90},
-  {g:'E1',k:'hammer',sets:3,reps:'10–12',rest:0},
-  {g:'E2',k:'fly',sets:3,reps:'12–15',rest:60},
-  {g:'F1',k:'farmer',sets:3,reps:'30 m',rest:0,note:'Finisher. As heavy as you can hold for the full distance.'},
-  {g:'F2',k:'pallof',sets:3,reps:'10 each side',rest:60}]},
- {id:'fb',n:4,name:'Full body',focus:'Whole body, with conditioning',blurb:'A heavy deadlift, two upper and lower pairings, and a three-move circuit.',slots:[
-  {g:'A',k:'deadlift',sets:4,reps:'5',rest:180,note:'Your main lift. Build up over two or three lighter sets first. Every rep starts from a dead stop on the floor.'},
-  {g:'B1',k:'walklunge',sets:3,reps:'10 each leg',rest:0},
-  {g:'B2',k:'dbbench',sets:3,reps:'8–10',rest:90},
-  {g:'C1',k:'pulldown',sets:3,reps:'10–12',rest:0},
-  {g:'C2',k:'ohp',sets:3,reps:'8–10',rest:90},
-  {g:'D1',k:'kbswing',sets:3,reps:'15',rest:0,note:'Circuit: swing, calf raise, plank, then rest. Three rounds.'},
-  {g:'D2',k:'seatedcalf',sets:3,reps:'15–20',rest:0},
+  {g:'C',k:'row',sets:3,reps:'10–12',rest:75},
+  {g:'D1',k:'facepull',at:'one cable station, rope up high',sets:3,reps:'12–15',rest:0},
+  {g:'D2',k:'straightarm',sets:3,reps:'12–15',rest:75,note:'Same cable and rope. Take a step back and keep your arms straight.'},
+  {g:'E',k:'b21',sets:2,reps:'21',rest:90},
+  {g:'F1',k:'hammer',at:'one spot on the dumbbell floor',sets:3,reps:'10–12',rest:0,note:'Bring your heaviest pair over as well, for the shrugs.'},
+  {g:'F2',k:'shrug',sets:3,reps:'12–15',rest:60},
+  {g:'G',k:'farmer',fin:true,sets:3,reps:'30 m',rest:75,note:'Finisher. As heavy as you can hold for the full distance.'}]},
+ {id:'fb',n:4,name:'Full body',focus:'Whole body, with conditioning',blurb:'A heavy deadlift, two supersets on one bench, and a circuit you do on the spot.',slots:[
+  {g:'A',k:'deadlift',main:true,sets:4,reps:'5',rest:180,note:'Your main lift. Build up over two or three lighter sets first. Every rep starts from a dead stop on the floor.'},
+  {g:'B1',k:'splitsquat',at:'one flat bench, dumbbells',sets:3,reps:'8 each leg',rest:0},
+  {g:'B2',k:'dbbench',sets:3,reps:'8–10',rest:90,note:'Same bench. Use a heavier pair than for the split squats.'},
+  {g:'C1',k:'dbrow',at:'the same bench, dumbbells',sets:3,reps:'10 each arm',rest:0},
+  {g:'C2',k:'dbshoulder',sets:3,reps:'8–10',rest:90,note:'Sit on the end of the bench, or set it upright if it adjusts.'},
+  {g:'D1',k:'kbswing',at:'one spot: a kettlebell, a weight plate and a mat',sets:3,reps:'15',rest:0,note:'Circuit: swing, calf raise, plank, then rest.'},
+  {g:'D2',k:'calfraise',sets:3,reps:'15–20',rest:0,note:'Stand with the balls of your feet on the weight plate and hold the kettlebell.'},
   {g:'D3',k:'plank',sets:3,reps:'30–45 sec',rest:60}]},
- {id:'det',n:5,extra:true,name:'Details',focus:'Calves, shins, forearms, rear delts, hips, lower abs',blurb:'The stubborn areas that the big lifts miss. All supersets, so it moves quickly.',slots:[
-  {g:'A1',k:'calfraise',sets:4,reps:'10–12',rest:0,note:'Heavy. Pause 2 seconds at the bottom and 1 at the top of every rep.'},
-  {g:'A2',k:'tibialis',sets:4,reps:'15–20',rest:60},
-  {g:'B1',k:'seatedcalf',sets:3,reps:'15–20',rest:0},
-  {g:'B2',k:'fly',sets:3,reps:'15',rest:60},
-  {g:'C1',k:'wristcurl',sets:3,reps:'15 each arm',rest:0},
-  {g:'C2',k:'reversecurl',sets:3,reps:'12',rest:60},
-  {g:'D1',k:'abduction',sets:3,reps:'15',rest:0},
+ {id:'det',n:5,extra:true,name:'Details',focus:'Calves, shins, forearms, rear delts, hips, lower abs',blurb:'The stubborn areas that the big lifts miss. Each superset stays at one station.',slots:[
+  {g:'A1',k:'calfraise',at:'the calf machine or a step, by a wall',sets:4,reps:'10–12',rest:0,note:'Heavy. Pause 2 seconds at the bottom and 1 at the top of every rep.'},
+  {g:'A2',k:'tibialis',sets:4,reps:'15–20',rest:60,note:'Use the nearest wall or the frame of the machine.'},
+  {g:'B',k:'seatedcalf',sets:3,reps:'15–20',rest:60},
+  {g:'C1',k:'wristcurl',at:'one bench, light dumbbells',sets:3,reps:'15 each arm',rest:0},
+  {g:'C2',k:'hammer',sets:3,reps:'12',rest:0},
+  {g:'C3',k:'dbreversefly',sets:3,reps:'15',rest:60,note:'Sit on the end of the same bench and lean forward.'},
+  {g:'D1',k:'abduction',at:'the hip machines, usually one dual machine or side by side',sets:3,reps:'15',rest:0},
   {g:'D2',k:'adduction',sets:3,reps:'15',rest:60},
-  {g:'E1',k:'woodchop',sets:3,reps:'12 each side',rest:0},
-  {g:'E2',k:'reversecrunch',sets:3,reps:'12–15',rest:60},
-  {g:'F',k:'deadhang',sets:2,reps:'as long as you can',rest:90,note:'Finisher for your grip.'}]}
+  {g:'E1',k:'woodchop',at:'one cable station, single handle',sets:3,reps:'12 each side',rest:0},
+  {g:'E2',k:'pallof',sets:3,reps:'10 each side',rest:60,note:'Same cable and handle. Lower the pulley to chest height.'},
+  {g:'F1',k:'hanglegraise',at:'a pull-up bar',sets:3,reps:'8–12',rest:0},
+  {g:'F2',k:'deadhang',sets:3,reps:'as long as you can',rest:90,note:'Stay on the bar straight after your leg raises if you can.'}]}
 ];
 const W=Object.fromEntries(WORKOUTS.map(w=>[w.id,w]));
 WORKOUTS.forEach(w=>{ w.long=(w.extra?'':'Workout '+w.n+' · ')+w.name; });
